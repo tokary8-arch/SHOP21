@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -59,6 +59,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
 .announcement { background: linear-gradient(135deg, #667eea15, #764ba215); border: 1px solid #667eea30; border-radius: 16px; padding: 16px 20px; margin-bottom: 20px; font-size: 14px; line-height: 1.55; color: #1d1d1f; }
 .announcement.hidden { display: none; }
+.ad-block { background: linear-gradient(135deg, #0f0f12, #1a1a20); border: 1px solid #33333f; border-radius: 16px; padding: 24px 20px; margin-bottom: 20px; color: #fff; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+.ad-block .ad-logo { font-size: 13px; color: #9a9aa5; letter-spacing: .5px; }
+.ad-block .ad-logo b { color: #fff; }
+.ad-block h2 { font-size: 20px; font-weight: 600; line-height: 1.25; }
+.ad-block h2 span { background: linear-gradient(90deg,#34d399,#22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ad-block p { font-size: 14px; color: #b8b8c2; line-height: 1.5; }
+.ad-block .ad-btn { display: inline-block; align-self: flex-start; background: linear-gradient(135deg,#34d399,#22d3ee); color: #0f0f12; font-weight: 700; padding: 13px 26px; border-radius: 10px; text-decoration: none; font-size: 15px; transition: opacity .15s; }
+.ad-block .ad-btn:hover { opacity: .9; }
+.ad-block .ad-gradient { position: absolute; right: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(52,211,153,.25), rgba(34,211,238,0) 65%); pointer-events: none; }
 .cat-filter { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; flex-wrap: wrap; }
 .cat-filter .cat-pill { background: #fff; border: 1px solid #d2d2d7; padding: 6px 16px; border-radius: 20px; font-size: 14px; cursor: pointer; white-space: nowrap; transition: all .15s; }
 .cat-filter .cat-pill:hover { border-color: #007aff; }
@@ -69,6 +78,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .card-media { width: 100%; height: 200px; background: #e8e8ed; display: flex; align-items: center; justify-content: center; font-size: 60px; overflow: hidden; position: relative; }
 .card-media img { width: 100%; height: 100%; object-fit: cover; }
 .card-media .play-badge { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 12px; text-decoration: none; }
+.card-media .digital-badge { position: absolute; top: 8px; left: 8px; background: #34c759; color: #fff; border-radius: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+.card-body .delivery-note { font-size: 12px; color: #34c759; margin-bottom: 6px; }
 .card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; }
 .card-body h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
 .card-body .desc { font-size: 13px; color: #86868b; margin-bottom: 6px; line-height: 1.4; }
@@ -108,6 +119,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .order-confirmed .icon { font-size: 56px; margin-bottom: 12px; }
 .order-confirmed h2 { margin-bottom: 6px; }
 .cdek-pay-btn { display: inline-block; margin-top: 16px; background: #e4002b; color: #fff; text-decoration: none; padding: 14px 24px; border-radius: 12px; font-size: 16px; font-weight: 500; }
+#orderKeys { margin: 14px auto; max-width: 400px; text-align: left; }
+.key-block { background: #eef6ff; border: 1px solid #cfe3ff; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+.key-block .key-name { font-size: 12px; color: #1d4e8f; margin-bottom: 4px; }
+.key-block .key-code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; font-weight: 600; color: #1d1d1f; word-break: break-all; user-select: all; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1d1d1f; color: #fff; padding: 10px 20px; border-radius: 10px; font-size: 14px; z-index: 200; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .toast.show { opacity: 1; }
 .chat-btn { position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: #007aff; color: #fff; border: none; font-size: 26px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 150; display: flex; align-items: center; justify-content: center; }
@@ -169,6 +184,13 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 </div>
 
 <div class="container">
+  <div class="ad-block">
+    <div class="ad-logo">Официальный партнёр <b>Prodámus</b></div>
+    <h2>Принимайте платежи — <span>это удобно</span></h2>
+    <p>16 способов оплаты: карты РФ и зарубежных банков, СБП, SberPay, T-Pay, Яндекс Пэй, рассрочки и кредиты. Подключение за 1 день.</p>
+    <a class="ad-btn" href="https://connect.prodamus.ru/?ref=VOYDGER&c=TY8" target="_blank" rel="noopener">Подключить оплату &#8594;</a>
+    <div class="ad-gradient"></div>
+  </div>
   <div id="announcement" class="announcement hidden"></div>
   <div id="customText" class="announcement hidden"></div>
   <div class="cat-filter" id="catFilter"></div>
@@ -201,6 +223,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
   <div class="icon">&#10003;</div>
   <h2>Заказ оформлен!</h2>
   <p id="orderMsg">Оплатите товар по ссылке ниже.</p>
+  <div id="orderKeys"></div>
   <p style="margin:8px 0;font-size:13px;color:#86868b" id="orderId"></p>
   <a class="cdek-pay-btn" id="cdekPayLink" href="#" target="_blank" rel="noopener">Перейти к оплате через СДЭК</a>
 </div>
@@ -228,7 +251,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 
 <script>
 const STORAGE_KEY = 'mgData';
-let store = { shopName:'Marketgadget', announcement:'', customText:'', coverUrl:'', sdekUrl:'https://my.cdek.ru/m/lkfl/friend/REF-0M92GUWU', categories:['Одежда','Аксессуары','Для дома'], products:[{id:1,emoji:'&#128085;',name:'Футболка классическая',price:1900,stock:10,desc:'Удобная хлопковая футболка',chars:'Цвет: белый\nСостав: 100% хлопок',video:'',category:'Одежда'},{id:2,emoji:'&#129505;',name:'Кепка с логотипом',price:1200,stock:5,desc:'Стильная кепка',chars:'Цвет: красный\nРазмер: регулируемый',video:'',category:'Одежда'},{id:3,emoji:'&#9749;',name:'Кружка керамическая',price:800,stock:15,desc:'Керамическая кружка 300 мл',chars:'Объём: 300 мл\nМатериал: керамика',video:'',category:'Для дома'},{id:4,emoji:'&#127890;',name:'Рюкзак городской',price:3500,stock:3,desc:'Рюкзак 25л',chars:'Объём: 25 л\nЦвет: чёрный',video:'',category:'Аксессуары'}]};
+let store = { shopName:'Marketgadget', announcement:'', customText:'', coverUrl:'', sdekUrl:'https://my.cdek.ru/m/lkfl/friend/REF-0M92GUWU', categories:['Одежда','Аксессуары','Для дома','Цифровые товары'], products:[{id:1,emoji:'&#128085;',name:'Футболка классическая',price:1900,stock:10,desc:'Удобная хлопковая футболка',chars:'Цвет: белый\nСостав: 100% хлопок',video:'',category:'Одежда',type:'physical'},{id:2,emoji:'&#129505;',name:'Кепка с логотипом',price:1200,stock:5,desc:'Стильная кепка',chars:'Цвет: красный\nРазмер: регулируемый',video:'',category:'Одежда',type:'physical'},{id:3,emoji:'&#9749;',name:'Кружка керамическая',price:800,stock:15,desc:'Керамическая кружка 300 мл',chars:'Объём: 300 мл\nМатериал: керамика',video:'',category:'Для дома',type:'physical'},{id:4,emoji:'&#127890;',name:'Рюкзак городской',price:3500,stock:3,desc:'Рюкзак 25л',chars:'Объём: 25 л\nЦвет: чёрный',video:'',category:'Аксессуары',type:'physical'},{id:5,emoji:'&#128273;',name:'Лицензионный ключ «Антивирус Pro»',price:990,stock:9999,desc:'Ключ активации на 1 год (1 устройство)',chars:'Тип: ключ активации\nСрок: 1 год\nВыдача: мгновенно',video:'',category:'Цифровые товары',type:'digital',key:'ANTI-2026-X7K9-MQ2P'}]};
 let cart = {};
 let currentUser = null;
 let currentCategory = 'all';
@@ -270,10 +293,11 @@ function renderCatalog() {
   el.innerHTML = filtered.map(p => {
     const inCart = cart[p.id] || 0;
     const isImage = p.emoji && (p.emoji.startsWith('http://') || p.emoji.startsWith('https://') || p.emoji.startsWith('data:'));
-    const stockClass = p.stock <= 0 ? 'out' : p.stock <= 3 ? 'low' : '';
-    const stockText = p.stock <= 0 ? 'Нет в наличии' : p.stock <= 3 ? 'Осталось ' + p.stock : 'В наличии: ' + p.stock;
+    const isDigital = p.type === 'digital';
+    const stockClass = isDigital ? '' : (p.stock <= 0 ? 'out' : p.stock <= 3 ? 'low' : '');
+    const stockText = isDigital ? 'Цифровой товар' : (p.stock <= 0 ? 'Нет в наличии' : p.stock <= 3 ? 'Осталось ' + p.stock : 'В наличии: ' + p.stock);
     const chars = p.chars ? p.chars.split('\n').filter(Boolean).map(c => '<span>' + escapeHtml(c) + '</span>').join(' ') : '';
-    return '<div class="card"><div class="card-media">' + (isImage ? '<img src="' + p.emoji + '" alt="' + escapeHtml(p.name) + '">' : p.emoji) + (p.video ? '<a class="play-badge" href="' + p.video + '" target="_blank" rel="noopener">&#9654; Видео</a>' : '') + '</div><div class="card-body"><h3>' + escapeHtml(p.name) + '</h3>' + (p.desc ? '<div class="desc">' + escapeHtml(p.desc) + '</div>' : '') + (chars ? '<div class="chars">' + chars + '</div>' : '') + '<div class="price-row"><div><div class="price">' + formatPrice(p.price) + '</div><div class="stock ' + stockClass + '">' + stockText + '</div></div><button class="cart-add" onclick="addToCart(' + p.id + ')" ' + (p.stock <= 0 ? 'disabled' : '') + '>' + (inCart > 0 ? '&#43; ещё' : 'В корзину') + '</button></div></div></div>';
+    return '<div class="card"><a class="card-media" href="https://connect.prodamus.ru/?ref=VOYDGER&c=TY8" target="_blank" rel="noopener" title="' + escapeHtml(p.name) + '">' + (isImage ? '<img src="' + p.emoji + '" alt="' + escapeHtml(p.name) + '">' : p.emoji) + (isDigital ? '<span class="digital-badge">&#128273; Цифровой</span>' : '') + (p.video ? '<span class="play-badge" onclick="event.preventDefault();window.open(\'' + p.video + '\',\'_blank\')">&#9654; Видео</span>' : '') + '</a><div class="card-body"><h3>' + escapeHtml(p.name) + '</h3>' + (p.desc ? '<div class="desc">' + escapeHtml(p.desc) + '</div>' : '') + (isDigital ? '<div class="delivery-note">&#9193; Ключ придёт мгновенно после оплаты</div>' : '') + (chars ? '<div class="chars">' + chars + '</div>' : '') + '<div class="price-row"><div><div class="price">' + formatPrice(p.price) + '</div><div class="stock ' + stockClass + '">' + stockText + '</div></div><button class="cart-add" onclick="addToCart(' + p.id + ')" ' + (p.stock <= 0 ? 'disabled' : '') + '>' + (inCart > 0 ? '&#43; ещё' : 'В корзину') + '</button></div></div></div>';
   }).join('');
 }
 
@@ -334,7 +358,7 @@ function showCartItems() { document.getElementById('cartItems').classList.remove
 function submitOrder() {
   const name = document.getElementById('coName').value.trim(); const email = document.getElementById('coEmail').value.trim(); const phone = document.getElementById('coPhone').value.trim();
   if (!name || !email || !phone) { showToast('Заполните ФИО, Email и телефон'); return; }
-  const items = Object.keys(cart).map(id => { const p = store.products.find(x => x.id === +id); return p ? { name:p.name, price:p.price, qty:cart[id] } : null; }).filter(Boolean);
+  const items = Object.keys(cart).map(id => { const p = store.products.find(x => x.id === +id); return p ? { pid:p.id, name:p.name, price:p.price, qty:cart[id] } : null; }).filter(Boolean);
   const total = items.reduce((s,i) => s + i.price * i.qty, 0);
   const orderId = 'ORD-' + Date.now().toString(36).toUpperCase();
   const order = { id:orderId, date:new Date().toISOString(), name, email, phone, address:document.getElementById('coAddress').value.trim(), comment:document.getElementById('coComment').value.trim(), items, total, user: currentUser?.email || email };
@@ -366,8 +390,16 @@ function submitOrder() {
     const idx = users.findIndex(u => u.email === currentUser.email);
     if (idx >= 0) { users[idx].orders = currentUser.orders; localStorage.setItem('mgUsers', JSON.stringify(users)); }
   }
-  document.getElementById('cdekPayLink').href = store.sdekUrl || 'https://my.cdek.ru/m/lkfl/friend/REF-0M92GUWU';
+document.getElementById('cdekPayLink').href = store.sdekUrl || 'https://my.cdek.ru/m/lkfl/friend/REF-0M92GUWU';
   document.getElementById('orderId').textContent = 'Номер заказа: ' + orderId;
+  // Keys for digital goods
+  const digitalKeys = items.filter(i => { const p = store.products.find(x => x.id === i.pid); return p && p.type === 'digital' && p.key; });
+  const keyEl = document.getElementById('orderKeys');
+  if (digitalKeys.length) {
+    keyEl.innerHTML = digitalKeys.map(i => { const p = store.products.find(x => x.id === i.pid); return '<div class="key-block"><div class="key-name">' + escapeHtml(p.name) + '</div><div class="key-code">' + escapeHtml(p.key) + '</div></div>'; }).join('');
+  } else {
+    keyEl.innerHTML = '';
+  }
   document.getElementById('cartItems').innerHTML = ''; document.getElementById('cartFooter').style.display = 'none'; document.getElementById('checkoutForm').classList.remove('active'); document.getElementById('orderConfirmed').classList.add('active');
   cart = {}; updateCart(); closeCart(); document.getElementById('orderConfirmed').classList.add('active');
   showToast('Заказ оформлен!');
