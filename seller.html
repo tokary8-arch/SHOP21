@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -16,7 +16,6 @@
 <!-- Roistat Counter End -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyCAwbYDN-Dwbp-mdUseC6SPZikWHSvXMH4",
@@ -28,11 +27,10 @@ const firebaseConfig = {
   appId: "1:811175854494:web:333206359fa8c68ba3568f",
   measurementId: "G-55P6K4FLS6"
 };
-let fbApp = null, fbDB = null, fbAuth = null;
+let fbApp = null, fbDB = null;
 try {
   fbApp = firebase.initializeApp(firebaseConfig);
   fbDB = firebase.database(fbApp);
-  fbAuth = firebase.auth();
   console.log('Firebase connected');
 } catch(e) { console.log('Firebase init failed:', e); }
 </script>
@@ -90,10 +88,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
   <div class="login-box">
     <h1>Marketgadget</h1>
     <p>Вход для администратора</p>
-    <input type="email" id="sellerEmail" placeholder="Email">
     <input type="password" id="sellerPass" placeholder="Пароль" onkeydown="if(event.key==='Enter') checkPass()">
     <button onclick="checkPass()">Войти</button>
-    <div class="error" id="loginError">Неверный email или пароль</div>
+    <div class="error" id="loginError">Неверный пароль</div>
   </div>
 </div>
 
@@ -125,8 +122,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
       <h3>Добавить товар</h3>
       <label>Изображение</label><input type="file" accept="image/*" onchange="previewNew(event)"><img id="aNewPreview" class="admin-img-preview" style="display:none;margin-bottom:8px" alt=""><input type="hidden" id="aNewEmoji">
       <label>Название</label><input type="text" id="aNewName" placeholder="Название">
-      <label>Тип товара</label><select id="aNewType" onchange="toggleNewKeyField()" style="width:100%;padding:9px 12px;border:1px solid #d2d2d7;border-radius:8px;font-size:14px;background:#fff;margin-bottom:10px"><option value="physical">Физический товар</option><option value="digital">Цифровой товар (ключ)</option></select>
-      <label id="aNewKeysLabel" style="display:none">Ключ</label><input type="text" id="aNewKeys" placeholder="Пример: KEY-2026-XXXX-YYYY" style="display:none">
       <label>Категория</label>
       <div class="admin-row"><select id="aNewCat" style="flex:1;padding:9px 12px;border:1px solid #d2d2d7;border-radius:8px;font-size:14px;background:#fff"></select><input type="text" id="aNewCatCustom" placeholder="Новая категория" style="flex:1"></div>
       <label>Цена, &#8381;</label><input type="number" id="aNewPrice" placeholder="1900">
@@ -217,6 +212,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 <div class="toast" id="toast"></div>
 
 <script>
+const ADMIN_PASSWORD = 'marketgadget2026';
 const STORAGE_KEY = 'mgData';
 let store = { shopName:'Marketgadget', announcement:'', customText:'', coverUrl:'', sdekUrl:'https://my.cdek.ru/m/lkfl/friend/REF-0M92GUWU', categories:['Одежда','Аксессуары','Для дома'], products:[] };
 
@@ -226,42 +222,21 @@ function loadStore() {
 function saveStore() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
 
 function checkPass() {
-  if (!fbAuth) { document.getElementById('loginError').textContent = 'Сервис авторизации недоступен'; document.getElementById('loginError').style.display = 'block'; return; }
-  const email = document.getElementById('sellerEmail').value.trim();
-  const pass = document.getElementById('sellerPass').value;
-  if (!email || !pass) { document.getElementById('loginError').textContent = 'Введите email и пароль'; document.getElementById('loginError').style.display = 'block'; return; }
-  fbAuth.signInWithEmailAndPassword(email, pass).then(() => {
+  const v = document.getElementById('sellerPass').value;
+  if (v === ADMIN_PASSWORD) {
     document.getElementById('loginPage').style.display = 'none';
     document.getElementById('adminPanel').style.display = 'block';
     openPanel();
-  }).catch((e) => {
-    const msgs = { 'auth/user-not-found': 'Неверный email или пароль', 'auth/wrong-password': 'Неверный email или пароль', 'auth/invalid-credential': 'Неверный email или пароль', 'auth/too-many-requests': 'Слишком много попыток. Попробуйте позже.', 'auth/invalid-email': 'Некорректный email' };
-    document.getElementById('loginError').textContent = msgs[e.code] || ('Ошибка входа: ' + (e.message || 'неизвестно'));
+  } else {
     document.getElementById('loginError').style.display = 'block';
-  });
+  }
 }
 
 function logout() {
-  if (fbAuth) { fbAuth.signOut().catch(function(){}); }
   document.getElementById('adminPanel').style.display = 'none';
   document.getElementById('loginPage').style.display = 'flex';
-  document.getElementById('sellerEmail').value = '';
   document.getElementById('sellerPass').value = '';
   document.getElementById('loginError').style.display = 'none';
-}
-
-// Restore session on load
-if (fbAuth) {
-  fbAuth.onAuthStateChanged(function(fbUser) {
-    if (fbUser) {
-      document.getElementById('loginPage').style.display = 'none';
-      document.getElementById('adminPanel').style.display = 'block';
-      openPanel();
-    } else {
-      document.getElementById('loginPage').style.display = 'flex';
-      document.getElementById('adminPanel').style.display = 'none';
-    }
-  });
 }
 
 function openPanel() {
@@ -307,12 +282,6 @@ function renderAdminProducts() {
       '<div class="admin-row" style="margin-top:4px"><input style="flex:1" value="'+escapeHtml(p.desc||'')+'" onchange="editProd('+p.id+',\'desc\',this.value)" placeholder="Описание"></div>' +
       '<div class="admin-row" style="margin-top:4px"><input style="flex:1" value="'+escapeHtml(p.video||'')+'" onchange="editProd('+p.id+',\'video\',this.value)" placeholder="Видео">' +
       '<input style="flex:1" value="'+escapeHtml(p.category||'')+'" onchange="editProd('+p.id+',\'category\',this.value)" placeholder="Категория"></div>' +
-      '<div class="admin-row" style="margin-top:4px;align-items:center;gap:6px"><select style="flex:0 0 auto;padding:7px 8px;border:1px solid #d2d2d7;border-radius:8px;font-size:13px" onchange="editProd('+p.id+',\'type\',this.value);renderAdminProducts();">' +
-      '<option value="physical"'+((p.type||'physical')==='physical'?' selected':'')+'>Физический</option>' +
-      '<option value="digital"'+((p.type||'physical')==='digital'?' selected':'')+'>Цифровой</option>' +
-      '</select>' +
-      (p.type==='digital' ? '<input style="flex:1" value="'+escapeHtml(p.key||'')+'" onchange="editProd('+p.id+',\'key\',this.value)" placeholder="Ключ цифрового товара">' : '') +
-      '</div>' +
       '<div id="chars-'+p.id+'">' + chars.map((c,i) => '<div class="admin-char-item"><input value="'+escapeHtml(c)+'" onchange="editChar('+p.id+','+i+',this.value)"><button onclick="removeChar('+p.id+','+i+')">×</button></div>').join('') + '</div>' +
       '<button class="admin-btn outline" style="margin-top:4px;font-size:12px;padding:4px 10px" onclick="addChar('+p.id+')">+ Характеристика</button></div>';
   }).join('');
@@ -325,14 +294,6 @@ function editProd(id, field, val) {
 }
 function deleteProduct(id) { store.products=store.products.filter(x=>x.id!==id); saveStore(); renderAdminProducts(); }
 function uploadImg(e, id) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=function(ev){editProd(id,'emoji',ev.target.result);renderAdminProducts();}; r.readAsDataURL(f); }
-function toggleNewKeyField() {
-  const isDig = document.getElementById('aNewType') && document.getElementById('aNewType').value === 'digital';
-  const label = document.getElementById('aNewKeysLabel');
-  const input = document.getElementById('aNewKeys');
-  if (label) label.style.display = isDig ? 'block' : 'none';
-  if (input) input.style.display = isDig ? 'block' : 'none';
-}
-
 function previewNew(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=function(ev){document.getElementById('aNewPreview').src=ev.target.result;document.getElementById('aNewPreview').style.display='block';document.getElementById('aNewEmoji').value=ev.target.result;}; r.readAsDataURL(f); }
 function editChar(pid,idx,val) { const p=store.products.find(x=>x.id===pid); if(!p)return; const c=(p.chars||'').split('\n').filter(Boolean); c[idx]=val; p.chars=c.join('\n'); saveStore(); }
 function removeChar(pid,idx) { const p=store.products.find(x=>x.id===pid); if(!p)return; const c=(p.chars||'').split('\n').filter(Boolean); c.splice(idx,1); p.chars=c.join('\n'); saveStore(); renderAdminProducts(); }
@@ -345,15 +306,11 @@ function addProduct() {
   if(catCustom&&!(store.categories||[]).includes(catCustom)){store.categories=store.categories||[];store.categories.push(catCustom);}
   const price=parseFloat(document.getElementById('aNewPrice').value);
   const stock=parseInt(document.getElementById('aNewStock').value)||0;
-  const type=document.getElementById('aNewType') ? document.getElementById('aNewType').value : 'physical';
-  const key=type==='digital' ? (document.getElementById('aNewKeys') ? document.getElementById('aNewKeys').value.trim() : '') : '';
   const newId=store.products.length?Math.max(...store.products.map(p=>p.id))+1:1;
-  store.products.push({id:newId, emoji:document.getElementById('aNewEmoji').value||'&#128230;', name, category, price:isNaN(price)?0:price, stock, desc:document.getElementById('aNewDesc').value.trim(), chars:document.getElementById('aNewChars').value.trim(), video:document.getElementById('aNewVideo').value.trim(), type, key});
+  store.products.push({id:newId, emoji:document.getElementById('aNewEmoji').value||'&#128230;', name, category, price:isNaN(price)?0:price, stock, desc:document.getElementById('aNewDesc').value.trim(), chars:document.getElementById('aNewChars').value.trim(), video:document.getElementById('aNewVideo').value.trim()});
   saveStore();
-  ['aNewName','aNewPrice','aNewDesc','aNewChars','aNewVideo','aNewCatCustom','aNewEmoji','aNewKeys'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  ['aNewName','aNewPrice','aNewDesc','aNewChars','aNewVideo','aNewCatCustom','aNewEmoji'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   document.getElementById('aNewStock').value='10';
-  document.getElementById('aNewType').value='physical';
-  toggleNewKeyField();
   document.getElementById('aNewPreview').style.display='none';
   renderAdminProducts(); renderCatDropdown(); renderCategories();
   showToast('Товар добавлен');
@@ -399,101 +356,66 @@ function renderAdminCustomers() {
 }
 
 // --- Chat (Firebase realtime) ---
-function renderLocalChat(el) {
-  const h=JSON.parse(localStorage.getItem('mgChatHistory')||'[]');
-  if(!h.length){el.innerHTML='<div style="color:#86868b;padding:10px">Пока нет сообщений</div>';return;}
-  el.innerHTML=h.map((m,i)=>{
-    const isSeller = m.seller;
-    const align = isSeller ? 'right' : 'left';
-    const bg = isSeller ? '#007aff' : '#fff';
-    const color = isSeller ? '#fff' : '#1d1d1f';
-    return '<div style="display:flex;justify-content:'+align+';margin-bottom:6px"><div style="background:'+bg+';color:'+color+';border-radius:12px;padding:8px 12px;max-width:80%;font-size:14px"><div>'+escapeHtml(m.text)+'</div><div style="font-size:11px;opacity:.7;margin-top:2px">'+(isSeller?'Вы · ':'Клиент · ')+new Date(m.time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</div></div></div>';
-  }).join('');
-}
-function disableFirebaseChat() {
-  window.fbSellerBroken = true;
-  try { if (fbDB) fbDB.ref('chat').off(); } catch(e) {}
-}
 function renderAdminChat() {
   const el=document.getElementById('adminChatList');
-  if (!fbDB || window.fbSellerBroken) { renderLocalChat(el); return; }
-  el.innerHTML = '<div style="color:#86868b;padding:10px">Загрузка чата...</div>';
-  let settled = false;
-  const settle = function() { if (settled) return; settled = true; clearTimeout(timer); };
-  const timer = setTimeout(function(){
-    if (settled) return;
-    console.warn('seller chat load timed out — falling back to local');
-    disableFirebaseChat();
-    renderLocalChat(el);
-  }, 6000);
-  window.fbSellerListener = true;
-  fbDB.ref('chat').orderByChild('ts').limitToLast(100).on('value', function(snap){
-    if (settled) return; settle();
-    const all = snap.val();
-    if (!all) { el.innerHTML='<div style="color:#86868b;padding:10px">Пока нет сообщений</div>'; return; }
-    const arr = Object.keys(all).map(k => all[k]).sort((a,b) => a.ts - b.ts);
-    el.innerHTML = arr.map((m,i)=>{
+  if (!fbDB) {
+    const h=JSON.parse(localStorage.getItem('mgChatHistory')||'[]');
+    if(!h.length){el.innerHTML='<div style="color:#86868b;padding:10px">Пока нет сообщений</div>';return;}
+    el.innerHTML=h.map((m,i)=>{
       const isSeller = m.seller;
       const align = isSeller ? 'right' : 'left';
       const bg = isSeller ? '#007aff' : '#fff';
       const color = isSeller ? '#fff' : '#1d1d1f';
-      return '<div style="display:flex;justify-content:'+align+';margin-bottom:6px"><div style="background:'+bg+';color:'+color+';border-radius:12px;padding:8px 12px;max-width:80%;font-size:14px"><div>'+escapeHtml(m.text)+'</div><div style="font-size:11px;opacity:.7;margin-top:2px">'+(isSeller?'Вы · ':'Клиент · ')+new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</div></div></div>';
+      return '<div style="display:flex;justify-content:'+align+';margin-bottom:6px"><div style="background:'+bg+';color:'+color+';border-radius:12px;padding:8px 12px;max-width:80%;font-size:14px"><div>'+escapeHtml(m.text)+'</div><div style="font-size:11px;opacity:.7;margin-top:2px">'+(isSeller?'Вы · ':'Клиент · ')+new Date(m.time).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</div></div></div>';
     }).join('');
-  }, function(err){
-    if (settled) return; settle();
-    console.warn('seller chat listener denied:', err && err.code || err);
-    disableFirebaseChat();
-    renderLocalChat(el);
-  });
+    return;
+  }
+  // live listener
+  el.innerHTML = '<div style="color:#86868b;padding:10px">Загрузка чата...</div>';
+  if (window.fbSellerListener !== true) {
+    window.fbSellerListener = true;
+    fbDB.ref('chat').orderByChild('ts').limitToLast(100).on('value', function(snap){
+      const all = snap.val();
+      if (!all) { el.innerHTML='<div style="color:#86868b;padding:10px">Пока нет сообщений</div>'; return; }
+      const arr = Object.keys(all).map(k => all[k]).sort((a,b) => a.ts - b.ts);
+      el.innerHTML = arr.map((m,i)=>{
+        const isSeller = m.seller;
+        const align = isSeller ? 'right' : 'left';
+        const bg = isSeller ? '#007aff' : '#fff';
+        const color = isSeller ? '#fff' : '#1d1d1f';
+        return '<div style="display:flex;justify-content:'+align+';margin-bottom:6px"><div style="background:'+bg+';color:'+color+';border-radius:12px;padding:8px 12px;max-width:80%;font-size:14px"><div>'+escapeHtml(m.text)+'</div><div style="font-size:11px;opacity:.7;margin-top:2px">'+(isSeller?'Вы · ':'Клиент · ')+new Date(m.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</div></div></div>';
+      }).join('');
+    });
+  }
 }
 function sendAdminReply() {
   const input=document.getElementById('adminChatReply');
   const text=input.value.trim();
   if(!text){return;}
-  if (fbDB && !window.fbSellerBroken) {
-    fbDB.ref('chat').push({ text, ts: Date.now(), seller: true, from: 'seller' }).then(() => {
-      input.value='';
-      showToast('Ответ отправлен клиенту');
-    }).catch((err) => {
-      console.warn('seller chat push denied:', err && err.code || err);
-      disableFirebaseChat();
-      const h=JSON.parse(localStorage.getItem('mgChatHistory')||'[]');
-      h.push({text, time:new Date().toISOString(), seller:true});
-      localStorage.setItem('mgChatHistory',JSON.stringify(h));
-      input.value='';
-      renderAdminChat();
-      showToast('Ответ отправлен клиенту (локально — Firebase недоступен)');
-    });
+  input.value='';
+  if (fbDB) {
+    fbDB.ref('chat').push({ text, ts: Date.now(), seller: true, from: 'seller' });
+    showToast('Ответ отправлен клиенту');
     return;
   }
   const h=JSON.parse(localStorage.getItem('mgChatHistory')||'[]');
   h.push({text, time:new Date().toISOString(), seller:true});
   localStorage.setItem('mgChatHistory',JSON.stringify(h));
-  input.value='';
   renderAdminChat();
   showToast('Ответ отправлен клиенту');
 }
 function clearChat(){
   if(!confirm('Очистить весь чат?'))return;
-  if (fbDB && !window.fbSellerBroken) {
-    fbDB.ref('chat').remove().then(()=>showToast('Чат очищен')).catch((err)=>{
-      console.warn('clear chat denied:', err && err.code || err);
-      disableFirebaseChat();
-      localStorage.removeItem('mgChatHistory');
-      renderAdminChat();
-      showToast('Очищено локально (Firebase недоступен)');
-    });
-    return;
-  }
+  if (fbDB) { fbDB.ref('chat').remove().then(()=>showToast('Чат очищен')); return; }
   localStorage.removeItem('mgChatHistory');renderAdminChat();showToast('Очищено');
 }
 
 // --- Digital showcase (бесплатные цифровые товары) ---
 let digitalProducts = [
-  {id:'MG-DIG-001', emoji:'files/keyboard.jpg', name:'Клавиатура', desc:'Бюджетная мембранная клавиатура — схема подключения и обзор', file:'keyboard-scheme.png'},
-  {id:'MG-DIG-002', emoji:'files/calculator.jpg', name:'Калькулятор', desc:'Обзор недорогого калькулятора + инструкция', file:'calculator-guide.pdf'},
-  {id:'MG-DIG-003', emoji:'files/patent.jpg', name:'Патент на изобретение', desc:'Пример оформления патента на изобретение (PDF)', file:'patent-example.pdf'},
-  {id:'MG-DIG-004', emoji:'files/license.jpg', name:'Лицензия на ПО', desc:'Пример лицензионного соглашения на программное обеспечение', file:'license-example.pdf'}
+  {id:'MG-DIG-001', emoji:'https://marketgadget.ru/files/keyboard.png', name:'Клавиатура', desc:'Бюджетная мембранная клавиатура — схема подключения и обзор', file:'keyboard-scheme.png'},
+  {id:'MG-DIG-002', emoji:'https://marketgadget.ru/files/calculator.png', name:'Калькулятор', desc:'Обзор недорогого калькулятора + инструкция', file:'calculator-guide.pdf'},
+  {id:'MG-DIG-003', emoji:'https://marketgadget.ru/files/patent.png', name:'Патент на изобретение', desc:'Пример оформления патента на изобретение (PDF)', file:'patent-example.pdf'},
+  {id:'MG-DIG-004', emoji:'https://marketgadget.ru/files/license.png', name:'Лицензия на ПО', desc:'Пример лицензионного соглашения на программное обеспечение', file:'license-example.pdf'}
 ];
 function renderAdminDigital() {
   const el = document.getElementById('adminDigitalList');
